@@ -1,0 +1,136 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: gateway-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  main:
+    web-application-type: reactive
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # ---------- HTTP 客户端超时 ----------
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 30s
+            pool:
+              max-connections: 200
+              max-idle-time: 30s
+
+          # ---------- 跨域（管理后台 Web / H5 调试） ----------
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns: ${CORS_ALLOWED_ORIGINS:*}
+                allowedMethods: [GET, POST, PUT, DELETE, PATCH, OPTIONS]
+                allowedHeaders: '*'
+                exposedHeaders: [X-Trace-Id]
+                allowCredentials: false
+                maxAge: 3600
+
+          # ---------- 静态路由（ADR-002：不引入 Nacos） ----------
+          routes:
+            # 0) 文件上传静态资源 —— core 域（/uploads/** 由 core 静态资源处理器直出）
+            - id: static-uploads
+              uri: ${CORE_SERVICE_URI:http://127.0.0.1:4501}
+              order: 0
+              predicates:
+                - Path=/uploads/**
+
+            # 1) 小程序端 —— digital 域（积分/券/签到/活动/通知/指南/订阅/公开配置）
+            - id: miniapp-digital
+              uri: ${DIGITAL_SERVICE_URI:http://127.0.0.1:4502}
+              order: 0
+              predicates:
+                - Path=/wechatapi/banner,/wechatapi/qr-config,/wechatapi/points/**,/wechatapi/coupons/**,/wechatapi/checkin,/wechatapi/checkin/**,/wechatapi/activities/**,/wechatapi/notification/**,/wechatapi/notifications,/wechatapi/notifications/**,/wechatapi/guide,/wechatapi/guide/**,/wechatapi/subscribe/**,/wechatapi/config
+              filters:
+                - RewritePath=/wechatapi/(?<segment>.*), /api/$\{segment}
+
+            # 1.5) 小程序首页信息流 —— core 域。精确匹配根路径，避免被下方推送助手的 /feed/** 路由抢占。
+            - id: miniapp-core-feed
+              uri: ${CORE_SERVICE_URI:http://127.0.0.1:4501}
+              order: 4
+              predicates:
+                - Path=/wechatapi/feed
+              filters:
+                - RewritePath=/wechatapi/(?<segment>.*), /api/$\{segment}
+
+            # 1.6) 桌面推送助手（Python 端）—— digital 域；优先级高于 miniapp-core 兜底
+            - id: miniapp-feed
+              uri: ${DIGITAL_SERVICE_URI:http://127.0.0.1:4502}
+              order: 5
+              predicates:
+                - Path=/wechatapi/feed/**,/wechatapi/posts/{id}
+              filters:
+                - RewritePath=/wechatapi/(?<segment>.*), /api/$\{segment}
+
+            - id: pusher-school-list
+              uri: ${DIGITAL_SERVICE_URI:http://127.0.0.1:4502}
+              order: 5
+              predicates:
+                - Path=/wechatapi/pusher/schools/list
+              filters:
+                - RewritePath=/wechatapi/pusher/(?<segment>.*), /api/$\{segment}
+
+            # 2) 小程序端 —— core 域（用户/学校/帖子/评论/跑腿/跑腿员，兜底）
+            - id: miniapp-core
+              uri: ${CORE_SERVICE_URI:http://127.0.0.1:4501}
+              order: 10
+              predicates:
+                - Path=/wechatapi/**
+              filters:
+                - RewritePath=/wechatapi/(?<segment>.*), /api/$\{segment}
+
+            # 3) 管理后台 —— core 域（内容审核/举报/学校校区/板块/跑腿/跑腿员认证/论坛用户/文件上传）
+            - id: admin-core
+              uri: ${CORE_SERVICE_URI:http://127.0.0.1:4501}
+              order: 0
+              predicates:
+                - Path=/adminapi/post/**,/adminapi/comment/**,/adminapi/report/**,/adminapi/schools/**,/adminapi/campus/**,/adminapi/boards/**,/adminapi/runner/**,/adminapi/errand/**,/adminapi/content-filter/**,/adminapi/forum-users/**,/adminapi/upload/**
+              filters:
+                - RewritePath=/adminapi/(?<segment>.*), /api/admin/$\{segment}
+
+            # 4) 管理后台 —— digital 域（管理员/RBAC/日志/配置/积分券活动运营，兜底）
+            - id: admin-digital
+              uri: ${DIGITAL_SERVICE_URI:http://127.0.0.1:4502}
+              order: 10
+              predicates:
+                - Path=/adminapi/**
+              filters:
+                - RewritePath=/adminapi/(?<segment>.*), /api/admin/$\{segment}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 3000ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+  health:
+    redis:
+      enabled: false
+
+logging:
+  level:
+    root: INFO
+    yunyu.jxforum: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{X-Trace-Id}] %logger{36} - %msg%n"
+
+yunyu:
+  jwt:
+    secret: ${JWT_SECRET:jx-yunyu-forum-default-dev-secret-please-change-me}

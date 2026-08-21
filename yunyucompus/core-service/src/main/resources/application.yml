@@ -1,0 +1,151 @@
+server:
+  port: ${CORE_PORT:4501}
+  shutdown: graceful
+  # 业务服务不对公网暴露，仅接受本机网关转发（生产由防火墙/回环兜底）
+  address: ${CORE_BIND_ADDRESS:0.0.0.0}
+  tomcat:
+    threads:
+      max: 100
+    max-connections: 2000
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+  application:
+    name: core-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: Asia/Shanghai
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_CORE_DB:YunYu_compus_core}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${MYSQL_CORE_USER:root}
+    password: ${MYSQL_CORE_PASSWORD:123456}
+    hikari:
+      pool-name: CoreHikariPool
+      minimum-idle: 2
+      maximum-pool-size: 20
+      connection-timeout: 10000
+      idle-timeout: 600000
+      max-lifetime: 1740000
+      # 启动阶段不因数据库未就绪而失败（4G 单机上服务与 MySQL 同机，启动顺序不确定）
+      initialization-fail-timeout: -1
+
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 1
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: yunyu.jxforum.core.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      # 全表软删除 deleted_at：建表脚本为 DEFAULT NULL，所以"未删除"必须判定为 IS NULL；
+      # 若沿用 0，新插入行（deleted_at=NULL）会全部查不出来。
+      logic-delete-field: deletedAt
+      logic-not-delete-value: "null"
+      logic-delete-value: "UNIX_TIMESTAMP(NOW(3))*1000"
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: never
+  health:
+    db:
+      enabled: false
+    redis:
+      enabled: false
+
+logging:
+  level:
+    root: INFO
+    yunyu.jxforum: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
+
+yunyu:
+  api-doc:
+    version: 1.0.0
+  jwt:
+    secret: ${JWT_SECRET:jx-yunyu-forum-default-dev-secret-please-change-me}
+    expiration: ${JWT_EXPIRATION:604800000}
+  # 内部接口白名单 token（core → digital 调用时携带 X-Internal-Token）
+  internal:
+    token: ${INTERNAL_TOKEN:dev-internal-token}
+    digital-base-url: ${DIGITAL_SERVICE_URI:http://127.0.0.1:4502}
+    timeout-millis: 3000
+    # dev 单跑 core 时不真调 digital（积分扣减仅打日志），生产必须 false
+    mock: ${INTERNAL_MOCK:true}
+
+  # 微信小程序开放能力：appid/secret 优先走环境变量（生产必须），此处为 dev 兜底默认值
+  # ⚠️ 安全：默认值仅用于本地联调，提交前/生产部署务必用 WX_APPID/WX_SECRET 环境变量覆盖，勿把真实 secret 留在 yml 中推送远端
+  wx:
+    appid: ${WX_APPID:wxa65ca4c9e93c5ff6}
+    secret: ${WX_SECRET:4a19ef3d3d071582575c61d88bb46823}
+    code2session-url: https://api.weixin.qq.com/sns/jscode2session
+    # 仅显式开启时才使用 mock；真实体验版必须走微信 jscode2session，不能按一次性 code 派生 openid
+    mock-login: ${WX_MOCK_LOGIN:false}
+    content-security-enabled: ${WX_CONTENT_SECURITY_ENABLED:false}
+    content-security-strict: ${WX_CONTENT_SECURITY_STRICT:true}
+    msg-sec-check-url: https://api.weixin.qq.com/wxa/msg_sec_check
+    img-sec-check-url: https://api.weixin.qq.com/wxa/img_sec_check
+
+  # 实名核验（腾讯云慧眼·身份证二要素 IdCardVerification）：secret_id/secret_key 只走环境变量
+  # 生产必须置 IDENTITY_MOCK_ENABLED=false，并注入 TENCENT_SECRET_ID/TENCENT_SECRET_KEY、IDENTITY_PROVIDER=tencent_cloud
+  identity:
+    mock-enabled: ${IDENTITY_MOCK_ENABLED:true}
+    provider: ${IDENTITY_PROVIDER:mock}
+    secret-id: ${TENCENT_SECRET_ID:}
+    secret-key: ${TENCENT_SECRET_KEY:}
+    region: ${TENCENT_FACEID_REGION:ap-guangzhou}
+    hmac-key: ${IDENTITY_HMAC_KEY:jx-yunyu-identity-hmac-default-key}
+
+  # 文件存储：dev 默认本地存储
+  file-storage:
+    type: ${FILE_STORAGE_TYPE:local}
+    local-base-path: ${FILE_STORAGE_PATH:./uploads}
+    local-base-url: ${FILE_STORAGE_URL:/uploads}
+    max-file-size: ${FILE_MAX_SIZE:5242880}
+    allowed-types: image/jpeg,image/png,image/gif
+    allowed-extensions: jpg,jpeg,png,gif
+
+  # 微信支付凭据由 sysAll_config AES 密文加载；这里只保留非凭据运行策略
+  wx-pay:
+    mock-enabled: ${WX_PAY_MOCK:true}
+
+  # 鉴权：管理后台账号体系在 digital-service，core 只验签 + 校验角色白名单
+  auth:
+    admin-check-enabled: ${ADMIN_CHECK_ENABLED:true}
+    admin-roles: super_admin,admin,operator,auditor,campus_admin
+    internal-token-bypass: ${INTERNAL_TOKEN_BYPASS:false}

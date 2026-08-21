@@ -1,0 +1,23 @@
+[Unit]
+Description=JX YunYu Forum - Gateway Service (port 8080)
+After=network.target
+
+[Service]
+Type=simple
+User=yunyu
+Group=yunyu
+WorkingDirectory=/opt/yunyu-forum
+EnvironmentFile=/opt/yunyu-forum/.env
+# 显式指定 --server.port，避免被环境 SERVER_PORT 等变量覆盖
+ExecStart=/usr/lib/jvm/java-21-openjdk/bin/java \
+  -Xms256m -Xmx384m -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError \
+  -jar /opt/yunyu-forum/gateway-service.jar \
+  --spring.profiles.active=prod --server.port=8080
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/yunyu-forum/gateway.out.log
+StandardError=append:/var/log/yunyu-forum/gateway.err.log
+
+[Install]
+WantedBy=multi-user.target

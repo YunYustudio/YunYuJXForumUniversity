@@ -1,0 +1,270 @@
+diff --git a/sql/01_schema_core.sql b/sql/01_schema_core.sql
+index 46a3fbd..7f78ff3 100644
+--- a/sql/01_schema_core.sql
++++ b/sql/01_schema_core.sql
+@@ -207,6 +207,8 @@ CREATE TABLE `yunyu_compus_core_post` (
+   `like_count`        int          DEFAULT 0 COMMENT '点赞数',
+   `comment_count`     int          DEFAULT 0 COMMENT '评论数',
+   `view_count`        int          DEFAULT 0 COMMENT '浏览数',
++  `hot_score`         decimal(18,6) DEFAULT NULL COMMENT '自动热榜分数',
++  `hot_score_at`      bigint       DEFAULT NULL COMMENT '热榜分数计算时间戳',
+   `last_comment_at`   bigint       DEFAULT NULL COMMENT '最后评论时间',
+   `status`            varchar(20)  DEFAULT 'published' COMMENT '状态：published/pending/blocked/deleted',
+   `pinned`            tinyint(1)   DEFAULT 0 COMMENT '是否置顶',
+@@ -229,7 +231,8 @@ CREATE TABLE `yunyu_compus_core_post` (
+   KEY `idx_board_status` (`board_id`, `status`),
+   KEY `idx_author_created` (`author_id`, `created_at`),
+   KEY `idx_wecom_pushed` (`wecom_pushed`, `created_at`),
+-  KEY `idx_trending` (`trending`, `trending_at`)
++  KEY `idx_trending` (`trending`, `trending_at`),
++  KEY `idx_post_hot_score` (`status`, `created_at`, `hot_score`)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='帖子表（核心业务）';
+ 
+ -- ============================================================================
+diff --git a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/controller/AdminPostController.java b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/controller/AdminPostController.java
+index 57a9e57..420937f 100644
+--- a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/controller/AdminPostController.java
++++ b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/controller/AdminPostController.java
+@@ -69,7 +69,7 @@ public class AdminPostController {
+         return R.ok();
+     }
+ 
+-    @Operation(summary = "运营标记", description = "置顶 / 精选 / 热门；置热门时自动开启 24h 收益窗口")
++    @Operation(summary = "运营标记", description = "置顶 / 精选 / 运营热门标记；自动热榜由互动分数独立计算")
+     @RequirePermission("post:audit")
+     @PutMapping("/{postId}/flags")
+     public R<Void> updateFlags(@CurrentUserId(required = false) Long adminId,
+diff --git a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/dto/AdminPostFlagRequest.java b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/dto/AdminPostFlagRequest.java
+index 0f607d4..437fb76 100644
+--- a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/dto/AdminPostFlagRequest.java
++++ b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/dto/AdminPostFlagRequest.java
+@@ -17,6 +17,6 @@ public class AdminPostFlagRequest {
+     @Schema(description = "是否精选：0/1")
+     private Integer featured;
+ 
+-    @Schema(description = "是否上热门：0/1；置 1 时服务端同时写 trending_at 开启 24h 收益窗口")
++    @Schema(description = "运营热门标记：0/1；保留兼容，不影响自动热榜排名")
+     private Integer trending;
+ }
+diff --git a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/entity/Post.java b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/entity/Post.java
+index 84d9e43..065ed0c 100644
+--- a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/entity/Post.java
++++ b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/entity/Post.java
+@@ -51,6 +51,12 @@ public class Post {
+ 
+     private Integer viewCount;
+ 
++    /** 自动热榜分数，由热度定时任务按互动量和发布时间衰减计算。 */
++    private Double hotScore;
++
++    /** 最近一次热度分数计算时间戳。 */
++    private Long hotScoreAt;
++
+     private Long lastCommentAt;
+ 
+     /** published / pending / blocked / deleted。 */
+@@ -62,7 +68,7 @@ public class Post {
+ 
+     private Integer trending;
+ 
+-    /** 上热门时间戳，配合 24h 收益窗口。 */
++    /** 运营热门标记时间戳，保留兼容，不参与自动热榜计算。 */
+     private Long trendingAt;
+ 
+     /** 内容安全状态：pass / pending / blocked / review。 */
+diff --git a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/service/impl/PostServiceImpl.java b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/service/impl/PostServiceImpl.java
+index d530bc1..a01721a 100644
+--- a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/service/impl/PostServiceImpl.java
++++ b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/service/impl/PostServiceImpl.java
+@@ -199,11 +199,10 @@ public class PostServiceImpl implements PostService {
+             long since = System.currentTimeMillis() - CoreConstants.TRENDING_WINDOW_MILLIS;
+             List<Post> posts = postMapper.selectList(Wrappers.<Post>lambdaQuery()
+                     .eq(Post::getStatus, CoreConstants.POST_STATUS_PUBLISHED)
+-                    .eq(Post::getTrending, FLAG_ON)
+-                    .ge(Post::getTrendingAt, since)
++                    .ge(Post::getCreatedAt, since)
+                     .eq(scope != null, Post::getCampusId, scope)
+-                    .orderByDesc(Post::getTrendingAt)
+-                    .orderByDesc(Post::getLikeCount)
++                    .orderByDesc(Post::getHotScore)
++                    .orderByDesc(Post::getCreatedAt)
+                     .last("LIMIT " + size));
+             shared = toVoList(posts);
+             writeJson(cacheKey, shared, CoreConstants.TTL_TRENDING_SECONDS);
+@@ -537,7 +536,7 @@ public class PostServiceImpl implements PostService {
+         if (request.getTrending() != null) {
+             patch.setTrending(request.getTrending());
+             if (Integer.valueOf(FLAG_ON).equals(request.getTrending())) {
+-                // 置为热门：刷新窗口起点，热榜查询靠 trending_at 卡 24h
++                // 兼容运营热门标记；自动热榜不再依赖该字段。
+                 patch.setTrendingAt(System.currentTimeMillis());
+             } else {
+                 // updateById 会忽略 null 字段，清空 trending_at 必须显式走 lambdaUpdate
+diff --git a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/support/constant/CoreConstants.java b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/support/constant/CoreConstants.java
+index d1144f4..13ca2ab 100644
+--- a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/support/constant/CoreConstants.java
++++ b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/support/constant/CoreConstants.java
+@@ -88,7 +88,7 @@ public final class CoreConstants {
+     public static final long TTL_FEED_SECONDS = 60L;
+ 
+     /* ---------- 热榜 ---------- */
+-    /** 上热门收益窗口 24h（数据库设计文档 post.trending_at 注释）。 */
++    /** 自动热榜只展示最近 24 小时发布的帖子。 */
+     public static final long TRENDING_WINDOW_MILLIS = 24L * 60 * 60 * 1000;
+     /** 热榜最大返回条数。 */
+     public static final int TRENDING_MAX_LIMIT = 50;
+diff --git a/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/schedule/PostHotScoreSchedule.java b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/schedule/PostHotScoreSchedule.java
+new file mode 100644
+index 0000000..bd19e91
+--- /dev/null
++++ b/yunyucompus/core-service/src/main/java/yunyu/jxforum/core/post/schedule/PostHotScoreSchedule.java
+@@ -0,0 +1,59 @@
++package yunyu.jxforum.core.post.schedule;
++
++import java.util.List;
++
++import org.springframework.scheduling.annotation.Scheduled;
++import org.springframework.stereotype.Component;
++
++import com.baomidou.mybatisplus.core.toolkit.Wrappers;
++
++import lombok.RequiredArgsConstructor;
++import lombok.extern.slf4j.Slf4j;
++import yunyu.jxforum.core.post.entity.Post;
++import yunyu.jxforum.core.post.mapper.PostMapper;
++import yunyu.jxforum.core.support.constant.CoreConstants;
++
++/** 每 5 分钟重算最近 48 小时已发布帖子的自动热榜分数。 */
++@Slf4j
++@Component
++@RequiredArgsConstructor
++public class PostHotScoreSchedule {
++
++    private static final long CANDIDATE_WINDOW_MILLIS = 48L * 60 * 60 * 1000;
++    private static final double GRAVITY = 2.0D;
++    private static final double DECAY_POWER = 1.5D;
++
++    private final PostMapper postMapper;
++
++    @Scheduled(cron = "0 */5 * * * *")
++    public void refreshHotScores() {
++        long now = System.currentTimeMillis();
++        long since = now - CANDIDATE_WINDOW_MILLIS;
++        List<Post> posts = postMapper.selectList(Wrappers.<Post>lambdaQuery()
++                .eq(Post::getStatus, CoreConstants.POST_STATUS_PUBLISHED)
++                .ge(Post::getCreatedAt, since));
++        for (Post post : posts) {
++            Post patch = new Post();
++            patch.setId(post.getId());
++            patch.setHotScore(calculate(post, now));
++            patch.setHotScoreAt(now);
++            postMapper.updateById(patch);
++        }
++        if (!posts.isEmpty()) {
++            log.debug("[HOT] refreshed {} post scores", posts.size());
++        }
++    }
++
++    static double calculate(Post post, long now) {
++        long createdAt = post.getCreatedAt() == null ? now : post.getCreatedAt();
++        double ageHours = Math.max(0D, (now - createdAt) / 3_600_000D);
++        double interactions = 5D * safe(post.getLikeCount())
++                + 8D * safe(post.getCommentCount())
++                + safe(post.getViewCount());
++        return interactions / Math.pow(ageHours + GRAVITY, DECAY_POWER);
++    }
++
++    private static int safe(Integer value) {
++        return value == null ? 0 : Math.max(0, value);
++    }
++}
+diff --git a/yunyucompus/core-service/src/test/java/yunyu/jxforum/core/post/schedule/PostHotScoreScheduleTest.java b/yunyucompus/core-service/src/test/java/yunyu/jxforum/core/post/schedule/PostHotScoreScheduleTest.java
+new file mode 100644
+index 0000000..aa240e5
+--- /dev/null
++++ b/yunyucompus/core-service/src/test/java/yunyu/jxforum/core/post/schedule/PostHotScoreScheduleTest.java
+@@ -0,0 +1,47 @@
++package yunyu.jxforum.core.post.schedule;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.Test;
++
++import yunyu.jxforum.core.post.entity.Post;
++
++class PostHotScoreScheduleTest {
++
++    private static final long NOW = 1_700_000_000_000L;
++
++    @Test
++    void moreInteractionsProduceHigherScoreAtSameAge() {
++        Post quiet = post(1, 1, 10, 2);
++        Post active = post(10, 5, 100, 2);
++
++        assertThat(PostHotScoreSchedule.calculate(active, NOW))
++                .isGreaterThan(PostHotScoreSchedule.calculate(quiet, NOW));
++    }
++
++    @Test
++    void olderPostDecaysWithSameInteractions() {
++        Post recent = post(10, 5, 100, 2);
++        Post old = post(10, 5, 100, 24);
++
++        assertThat(PostHotScoreSchedule.calculate(recent, NOW))
++                .isGreaterThan(PostHotScoreSchedule.calculate(old, NOW));
++    }
++
++    @Test
++    void nullCountersAreTreatedAsZero() {
++        Post post = new Post();
++        post.setCreatedAt(NOW);
++
++        assertThat(PostHotScoreSchedule.calculate(post, NOW)).isZero();
++    }
++
++    private static Post post(int likes, int comments, int views, int ageHours) {
++        Post post = new Post();
++        post.setLikeCount(likes);
++        post.setCommentCount(comments);
++        post.setViewCount(views);
++        post.setCreatedAt(NOW - ageHours * 3_600_000L);
++        return post;
++    }
++}
+diff --git a/sql/migration_014_post_hot_score.sql b/sql/migration_014_post_hot_score.sql
+new file mode 100644
+index 0000000..bbf197d
+--- /dev/null
++++ b/sql/migration_014_post_hot_score.sql
+@@ -0,0 +1,19 @@
++-- ============================================================================
++-- migration_014 : 帖子表新增自动热榜分数
++-- 说明：每 5 分钟按互动量与发布时间衰减重算，热榜展示最近 24 小时帖子。
++-- 执行：已有数据库执行 UP；回滚时先停止 core-service，再执行 DOWN。
++-- ============================================================================
++
++-- ===== UP =====
++ALTER TABLE `YunYu_compus_core`.`yunyu_compus_core_post`
++  ADD COLUMN `hot_score` decimal(18,6) DEFAULT NULL
++    COMMENT '自动热榜分数' AFTER `view_count`,
++  ADD COLUMN `hot_score_at` bigint DEFAULT NULL
++    COMMENT '热榜分数计算时间戳' AFTER `hot_score`,
++  ADD INDEX `idx_post_hot_score` (`status`, `created_at`, `hot_score`);
++
++-- ===== DOWN =====
++ALTER TABLE `YunYu_compus_core`.`yunyu_compus_core_post`
++  DROP INDEX `idx_post_hot_score`,
++  DROP COLUMN `hot_score_at`,
++  DROP COLUMN `hot_score`;
+diff --git a/yunyucompus/ROLLBACK.sh b/yunyucompus/ROLLBACK.sh
+new file mode 100644
+index 0000000..859ded7
+--- /dev/null
++++ b/yunyucompus/ROLLBACK.sh
+@@ -0,0 +1,6 @@
++#!/usr/bin/env bash
++set -euo pipefail
++repo_root="$(git rev-parse --show-toplevel)"
++cd "$repo_root"
++git apply --reverse --check --ignore-space-change --ignore-whitespace yunyucompus/DIFF_FILE.patch
++git apply --reverse --ignore-space-change --ignore-whitespace yunyucompus/DIFF_FILE.patch

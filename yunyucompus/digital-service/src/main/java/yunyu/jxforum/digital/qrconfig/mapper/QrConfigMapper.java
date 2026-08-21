@@ -1,0 +1,1 @@
+package yunyu.jxforum.digital.qrconfig.mapper; import com.baomidou.mybatisplus.core.mapper.BaseMapper; import yunyu.jxforum.digital.qrconfig.entity.QrConfig; public interface QrConfigMapper extends BaseMapper<QrConfig>{}

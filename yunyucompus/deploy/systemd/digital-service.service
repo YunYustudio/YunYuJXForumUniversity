@@ -1,0 +1,22 @@
+[Unit]
+Description=JX YunYu Forum - Digital Service (port 4502, YunYu_compus_digital)
+After=network.target mysql.service redis.service
+
+[Service]
+Type=simple
+User=yunyu
+Group=yunyu
+WorkingDirectory=/opt/yunyu-forum
+EnvironmentFile=/opt/yunyu-forum/.env
+ExecStart=/usr/lib/jvm/java-21-openjdk/bin/java \
+  -Xms384m -Xmx512m -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError \
+  -jar /opt/yunyu-forum/digital-service.jar \
+  --spring.profiles.active=prod --server.port=4502
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/yunyu-forum/digital.out.log
+StandardError=append:/var/log/yunyu-forum/digital.err.log
+
+[Install]
+WantedBy=multi-user.target

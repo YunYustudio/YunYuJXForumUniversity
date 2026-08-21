@@ -1,0 +1,34 @@
+# ⚠️ 本文件含生产密钥（JWT_SECRET / INTERNAL_TOKEN），禁止提交到 Git/Gitee（正式上线请改用环境变量注入）
+JWT_SECRET: Z9kPq2mNx7vR4tLbW8cYhA1eD6gF3uJ0sQ5oIzXnVpKwHtBeS4rC8aM2dL7yU
+INTERNAL_TOKEN: Rz1Wi7hOAJ-STU6YiF9sU0UHDaT9GGD7PuFbQ5XvFP0Do8BB3YVxkw
+
+server:
+  address: 127.0.0.1
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  health:
+    db:
+      enabled: true
+    redis:
+      enabled: true
+
+yunyu:
+  push:
+    # 生产必须显式关掉 mock，否则订阅消息 / 企微群推全是空转
+    mock: ${PUSH_MOCK:false}
+
+logging:
+  level:
+    root: INFO
+  file:
+    name: ${LOG_DIR:/var/log/yunyu-forum}/digital-service.log
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 14

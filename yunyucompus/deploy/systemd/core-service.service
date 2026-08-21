@@ -1,0 +1,23 @@
+[Unit]
+Description=JX YunYu Forum - Core Service (port 4501, YunYu_compus_core)
+After=network.target mysql.service redis.service
+
+[Service]
+Type=simple
+User=yunyu
+Group=yunyu
+WorkingDirectory=/opt/yunyu-forum
+EnvironmentFile=/opt/yunyu-forum/.env
+# 业务服务仅监听本机，由网关转发；显式 --server.port 防止被环境变量覆盖
+ExecStart=/usr/lib/jvm/java-21-openjdk/bin/java \
+  -Xms512m -Xmx768m -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError \
+  -jar /opt/yunyu-forum/core-service.jar \
+  --spring.profiles.active=prod --server.port=4501
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/yunyu-forum/core.out.log
+StandardError=append:/var/log/yunyu-forum/core.err.log
+
+[Install]
+WantedBy=multi-user.target

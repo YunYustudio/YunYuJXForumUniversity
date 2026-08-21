@@ -1,0 +1,125 @@
+server:
+  port: ${DIGITAL_PORT:4502}
+  shutdown: graceful
+  address: ${DIGITAL_BIND_ADDRESS:0.0.0.0}
+  tomcat:
+    threads:
+      max: 50
+    max-connections: 1000
+
+spring:
+  application:
+    name: digital-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  servlet:
+    multipart:
+      # 统一容器上限：单文件 10MB / 单请求 50MB（与 core-service 一致，须 >= 业务层 upload 上限）
+      max-file-size: 10MB
+      max-request-size: 50MB
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: Asia/Shanghai
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DIGITAL_DB:YunYu_compus_digital}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${MYSQL_DIGITAL_USER:root}
+    password: ${MYSQL_DIGITAL_PASSWORD:123456}
+    hikari:
+      pool-name: DigitalHikariPool
+      minimum-idle: 2
+      maximum-pool-size: 10
+      connection-timeout: 10000
+      idle-timeout: 600000
+      max-lifetime: 1740000
+      initialization-fail-timeout: -1
+
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 4
+          min-idle: 1
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: yunyu.jxforum.digital.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deletedAt
+      # 与 core-service 及建表脚本对齐：deleted_at 为 DEFAULT NULL，未删除必须判定为 IS NULL
+      logic-not-delete-value: "null"
+      logic-delete-value: "UNIX_TIMESTAMP(NOW(3))*1000"
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: never
+  health:
+    db:
+      enabled: false
+    redis:
+      enabled: false
+
+logging:
+  level:
+    root: INFO
+    yunyu.jxforum: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
+
+yunyu:
+  api-doc:
+    version: 1.0.0
+  jwt:
+    secret: ${JWT_SECRET:jx-yunyu-forum-default-dev-secret-please-change-me}
+    # 管理后台登录态更短，默认 2 小时
+    expiration: ${ADMIN_JWT_EXPIRATION:7200000}
+  internal:
+    token: ${INTERNAL_TOKEN:dev-internal-token}
+    core-base-url: ${CORE_SERVICE_URI:http://127.0.0.1:4501}
+  push:
+    # dev 默认 mock：只写流水与日志，不真发消息，避免本地联调把测试内容推进真实群
+    mock: ${PUSH_MOCK:true}
+    app-id: ${WX_APPID:wxa65ca4c9e93c5ff6}
+    app-secret: ${WX_APPSECRET:4a19ef3d3d071582575c61d88bb46823}
+    pusher-base-url: ${WECOM_PUSHER_URI:http://127.0.0.1:5000}
+    channel: wecom_pusher
+    scan-batch-size: ${PUSH_SCAN_BATCH:20}
+    wecom-scan-enabled: ${PUSH_WECOM_SCAN_ENABLED:true}
+    timeout-millis: 5000
+  job:
+    # 定时任务总开关：多实例部署时只应有一个实例开启
+    enabled: ${JOB_ENABLED:true}
+    # 积分过期：每日 03:30
+    points-expire-cron: "0 30 3 * * *"
+    # 优惠券过期：每小时第 5 分
+    coupon-expire-cron: "0 5 * * * *"
+    # 企微推送轮询：每 2 分钟
+    wecom-push-cron: "0 */2 * * * *"
+    # 活动状态推进：每小时第 10 分
+    activity-status-cron: "0 10 * * * *"

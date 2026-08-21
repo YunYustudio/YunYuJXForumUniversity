@@ -1,0 +1,51 @@
+# ⚠️ 本文件含生产密钥（JWT_SECRET / INTERNAL_TOKEN / IDENTITY_HMAC_KEY），禁止提交到 Git/Gitee（正式上线请改用环境变量注入）
+JWT_SECRET: Z9kPq2mNx7vR4tLbW8cYhA1eD6gF3uJ0sQ5oIzXnVpKwHtBeS4rC8aM2dL7yU
+INTERNAL_TOKEN: Rz1Wi7hOAJ-STU6YiF9sU0UHDaT9GGD7PuFbQ5XvFP0Do8BB3YVxkw
+IDENTITY_HMAC_KEY: aDIe0RKjh0NkzlK0E9BO93Ic67afFBtfHE-pY2sze-dX6X01jTurog
+
+server:
+  address: 127.0.0.1
+
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 30
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  health:
+    db:
+      enabled: true
+    redis:
+      enabled: true
+
+logging:
+  level:
+    root: INFO
+  file:
+    name: ${LOG_DIR:/var/log/yunyu-forum}/core-service.log
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 14
+
+yunyu:
+  # ---- 生产环境强制关闭全部 mock 开关 ----
+  wx:
+    mock-login: false
+    content-security-enabled: ${WX_CONTENT_SECURITY_ENABLED:true}
+    content-security-strict: ${WX_CONTENT_SECURITY_STRICT:true}
+  wx-pay:
+    mock-enabled: false
+  identity:
+    mock-enabled: false
+  internal:
+    mock: false
+  auth:
+    # 生产环境关闭 internal-token-bypass，防止静态 token 绕过角色校验
+    internal-token-bypass: false

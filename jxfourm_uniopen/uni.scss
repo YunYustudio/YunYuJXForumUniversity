@@ -1,0 +1,403 @@
+/**
+ * uni-app 内置常用样式变量（保留，供三方组件兼容）
+ */
+
+/* 颜色变量 */
+/* 行为相关颜色 */
+$uni-color-primary: #007aff;
+$uni-color-success: #4cd964;
+$uni-color-warning: #f0ad4e;
+$uni-color-error: #dd524d;
+
+/* 文字基本颜色 */
+$uni-text-color:#333;
+$uni-text-color-inverse:#fff;
+$uni-text-color-grey:#999;
+$uni-text-color-placeholder: #808080;
+$uni-text-color-disable:#c0c0c0;
+
+/* 背景颜色 */
+$uni-bg-color:#ffffff;
+$uni-bg-color-grey:#f8f8f8;
+$uni-bg-color-hover:#f1f1f1;
+$uni-bg-color-mask:rgba(0, 0, 0, 0.4);
+
+/* 边框颜色 */
+$uni-border-color:#c8c7cc;
+
+/* 尺寸变量 */
+/* 文字尺寸 */
+$uni-font-size-sm:12px;
+$uni-font-size-base:14px;
+$uni-font-size-lg:16px;
+
+/* 图片尺寸 */
+$uni-img-size-sm:20px;
+$uni-img-size-base:26px;
+$uni-img-size-lg:40px;
+
+/* Border Radius */
+$uni-border-radius-sm: 2px;
+$uni-border-radius-base: 3px;
+$uni-border-radius-lg: 6px;
+$uni-border-radius-circle: 50%;
+
+/* 水平间距 */
+$uni-spacing-row-sm: 5px;
+$uni-spacing-row-base: 10px;
+$uni-spacing-row-lg: 15px;
+
+/* 垂直间距 */
+$uni-spacing-col-sm: 4px;
+$uni-spacing-col-base: 8px;
+$uni-spacing-col-lg: 12px;
+
+/* 透明度 */
+$uni-opacity-disabled: 0.3;
+
+/* 文章场景相关 */
+$uni-color-title: #2C405A;
+$uni-font-size-title:20px;
+$uni-color-subtitle: #555555;
+$uni-font-size-subtitle:26px;
+$uni-color-paragraph: #3F536E;
+$uni-font-size-paragraph:15px;
+
+/* ====================== 项目设计 Token（JX蕴宇高校论坛 · 扁平白化-极淡投影） ====================== */
+/* 设计基准 750rpx，下方数值为 rpx（与 UI 稿 px@750 一一对应） */
+
+/* 颜色 */
+$jx-color-primary: #2B7A8F;      // 主色：选中态 / 强调 / 标签
+$jx-color-page-bg: #F5F6F8;      // 页面底色
+$jx-color-card-bg: #FFFFFF;      // 卡片 / 容器底色
+$jx-color-title:   #1F2937;      // 标题文字
+$jx-color-body:    #6B7280;      // 正文文字
+$jx-color-aux:     #9AA3AF;      // 辅助 / 占位 / 时间
+$jx-color-tab-off: #86909C;      // Tab 未选中
+$jx-color-secondary:#4E5969;     // 次级文字
+
+/* 圆角 */
+$jx-radius-lg: 20rpx;            // 大卡
+$jx-radius-md: 16rpx;            // 中卡
+$jx-radius-sm: 8rpx;             // 标签 / 小卡
+$jx-radius-pill: 999rpx;         // 胶囊 / 按钮
+
+/* 阴影（极淡投影） */
+$jx-shadow-card: 0 2px 8px 0 rgba(31, 41, 55, 0.08);
+$jx-shadow-tabbar: 0 -2px 8px 0 rgba(31, 41, 55, 0.08); // 底栏上投影（方向朝上）
+$jx-shadow-post: 0 4px 10px 0 rgba(43, 122, 143, 0.35); // 发帖按钮投影（主色 tint）
+
+/* 间距（基础单位 8rpx 的倍数） */
+$jx-space-xs:  8rpx;
+$jx-space-sm:  12rpx;
+$jx-space-base:16rpx;
+$jx-space-lg:  24rpx;
+
+/* 字号 */
+$jx-fs-title:    30rpx;          // 标题 700
+$jx-fs-subtitle: 26rpx;          // 次级标题 600
+$jx-fs-body:     24rpx;          // 正文 400
+$jx-fs-aux:      22rpx;          // 辅助 400
+$jx-fs-tab:      22rpx;          // Tab 标签
+
+/* 字体 */
+$jx-font-family: "Noto Sans SC", system-ui, -apple-system, "PingFang SC", sans-serif;
+
+/* 语义色（新增：收敛硬编码，落实 §15.4 禁硬编码色值铁律） */
+$jx-color-danger: #C0392B;                          // 危险 / 警示红（通知、警示文字）
+$jx-color-unread: #E24B4A;                          // 未读红点
+$jx-color-primary-bg: rgba(43, 122, 143, 0.08);    // 主色浅底 8%（标签底、分段底）
+$jx-color-primary-bg-10: rgba(43, 122, 143, 0.1);   // 主色浅底 10%（按钮浅底、卡片浅底）
+$jx-color-primary-bg-12: rgba(43, 122, 143, 0.12);  // 主色浅底 12%（加群入口 callout 底，对应 #2B7A8F1F）
+$jx-color-hairline: rgba(31, 41, 55, 0.06);         // 极淡分隔线（用户卡 / 菜单行）
+
+/* 首页设计稿专用语义色 */
+$jx-color-search-bg:    #E4EAE6;                    // 搜索框背景
+$jx-color-capsule-bg:   #F5F5F5;                    // 右侧胶囊按钮背景
+$jx-color-capsule-line: #E0E0E0;                    // 胶囊内竖线
+$jx-color-hot-bg:       #FEF2F2;                    // 热榜条背景
+$jx-color-hot-icon-bg:  #FECACA;                    // 热榜火焰/名次背景
+$jx-color-hot-text:     #EF5959;                    // 热榜火焰/名次文字
+$jx-color-tag-bg:       #E8F3F6;                    // 帖子话题标签背景
+$jx-color-ghost:        #86909C;                    // 匿名用户幽灵图标
+
+/* 帖子详情页设计稿专用语义色（落实 §15.4 禁硬编码） */
+$jx-color-input-bg:    #EAF0EC;                    // 底部评论输入框背景
+$jx-color-img-bg:      #E5E7EB;                    // 帖子 / 评论头像占位底（无图时）
+
+/* 跑腿页设计稿语义色（落实 §15.4 禁硬编码） */
+$jx-color-divider:      #EBEDF0;                    // 双按钮分隔线
+$jx-color-reward:       #FF3B30;                    // 悬赏金额红（订单卡片）
+$jx-color-accept:       #FF9500;                    // 立即接单按钮 / 强调橙
+$jx-color-accept-text:  #FFFFFF;                    // 接单按钮文字
+$jx-color-warn-bg:      rgba(255, 149, 0, 0.1);     // 警示行背景 #FF95001A
+$jx-color-warn-text:    #B54708;                    // 警示文字
+$jx-color-warn-shadow:  rgba(255, 149, 0, 0.2);      // 警示行投影 #FF950033
+$jx-color-tip-bg:       #E8F3F6;                    // 蓝浮点提示背景
+$jx-color-tip-text:     #2B7A8F;                    // 蓝浮点提示文字
+$jx-color-tip-shadow:   rgba(43, 122, 143, 0.15);    // 蓝浮点提示投影 #2B7A8F26
+$jx-color-chip-bg:      #F5F6F8;                    // 类型筛选未选中底
+$jx-color-chip-text:    #1F2937;                    // 类型筛选未选中字
+$jx-color-type-tag-bg:  #D9E8EC;                    // 订单类型标签底（浅主色）
+$jx-color-type-tag-text:#2B7A8F;                    // 订单类型标签字
+$jx-color-status-bg:    #FFF3E0;                    // 待接单状态标签底
+$jx-color-status-text:  #B54708;                    // 待接单状态文字
+$jx-color-group-off:    #6B7A76;                    // 分组 Tab 未选中字
+
+/* ====================== Token 补全（落实零硬编码 · 规范 §9.2 / §15.4） ====================== */
+/* 以下为「读规范前」页面用到的真实设计稿值，统一收敛为 Token，确保页面 .vue 搜索零 # / rgb( 字面量 */
+
+/* 白色（头像字、红点描边等） */
+$jx-color-white: #FFFFFF;
+$jx-color-mask: rgba(0, 0, 0, 0.5);  // 弹窗遮罩（落实 §9.3 遮罩统一 rgba(0,0,0,.5)）
+
+/* 匿名头像底（post-card 匿名态占位，对应 #E9EDF2） */
+$jx-color-avatar-anon: #E9EDF2;
+
+/* 字号档补全（18 / 20 / 28 / 34 / 36 / 44） */
+$jx-fs-xs:        18rpx;  // 超小：楼中楼时间
+$jx-fs-aux-sm:    20rpx;  // 辅助小：切换学校、作者时间、红点
+$jx-fs-body-lg:   28rpx;  // 正文大：帖子正文、评论标题
+$jx-fs-display:   34rpx;  // 展示：帖子标题
+$jx-fs-stat:      36rpx;  // 统计数字
+$jx-fs-avatar:    44rpx;  // 大头像字（mine 用户卡）
+
+/* 间距档补全（2 / 6 / 10 / 14 / 20 / 28 / 32 / 36 / 52，均为设计稿真实值） */
+$jx-space-2:        2rpx;  // 微距：头像字、行内微距
+$jx-space-6:        6rpx;  // 小字上距：stat-label、act 间距
+$jx-space-10:      10rpx;  // 话题标签水平内距
+$jx-space-14:      14rpx;  // 帖子卡内部 gap
+$jx-space-card:    20rpx;  // 卡片内 padding / 输入条内 padding
+$jx-space-md:      28rpx;  // 用户卡 / 菜单内 padding
+$jx-space-grid-row: 32rpx; // 宫格行距 / act 间距
+$jx-space-grid:    36rpx;  // 宫格 padding
+$jx-space-indent:  52rpx;  // 楼中楼缩进（头像40+间距12）
+
+/* 圆角档补全（6 / 12） */
+$jx-radius-xs:      6rpx;  // 话题标签、操作条小角
+$jx-radius-12:     12rpx;  // 九宫格图
+
+/* 尺寸 Token（头像 / 图标 / 结构） */
+$jx-size-avatar-lg: 110rpx; // mine 大头像
+$jx-size-avatar:     48rpx; // 帖子作者头像
+$jx-size-avatar-sm:  40rpx; // 评论头像
+$jx-size-avatar-xs:  32rpx; // 楼中楼头像
+$jx-size-icon-20:    20rpx; // 输入 / 切换箭头
+$jx-size-icon-22:    22rpx; // 更多操作图标
+$jx-size-icon-24:    24rpx; // 加群入口箭头
+$jx-size-icon-26:    26rpx; // 操作条图标
+$jx-size-icon-action:32rpx; // 帖子互动条图标（点赞/评论/收藏），兼顾视觉与点击区域
+$jx-size-icon-28:    28rpx; // 返回 / 菜单箭头
+$jx-size-touch-min:  48rpx; // 最小可点击热区高度（拇指易点）
+$jx-size-icon-36:    36rpx; // 加群 / 通用中图标
+$jx-size-icon-56:    56rpx; // mine 功能入口图标，保持轻巧清晰
+$jx-size-icon-64:    64rpx; // 空态主图标
+$jx-size-icon-80:    80rpx; // 宫格图标
+$jx-size-button-min: 160rpx; // 空态主操作按钮最小宽度
+$jx-opacity-muted:   0.6; // 辅助图标弱化透明度
+$jx-size-nav:        88rpx; // 顶栏高度
+$jx-size-menu-row:   92rpx; // 菜单行高
+$jx-size-menu-w:     280rpx; // 发布下拉菜单最小宽
+$jx-size-bottom-bar: 100rpx;// 底栏高度
+$jx-size-bottom-pad: 220rpx;// 页面底部留白（tabbar + 安全区）
+$jx-size-grid-cell:  180rpx;// 九宫格图高
+$jx-size-mine-grid-item: 104rpx; // mine 功能入口点击热区高度
+$jx-size-input-box:  56rpx; // 输入条高
+$jx-size-badge:      16rpx; // 未读红点
+$jx-size-badge-sm:   12rpx; // mine 功能入口状态点
+$jx-size-back:       52rpx; // 返回按钮热区
+$jx-size-more:       44rpx; // 更多按钮热区
+$jx-size-capsule-w:  88rpx; // 系统胶囊占位宽
+$jx-size-capsule-h:  32rpx; // 系统胶囊占位高
+
+/* 层级 Token */
+$jx-z-fixed: 10;            // 顶栏 / 底栏 fixed 层级
+$jx-z-popup: 100;           // 弹窗 / 遮罩最高档（落实 §9.3 弹窗永远在最上）
+
+/* 极细线宽 */
+$jx-hairline-w: 1rpx;      // 分隔线 / 红点描边
+
+/* 个人中心页专用尺寸 / 圆角 Token（落实 §15.4 零硬编码） */
+$jx-space-4:        4rpx;    // 统计格内距 / Tab 字与下划线间距
+$jx-border-2:       2rpx;    // 编辑按钮描边宽
+$jx-size-tab-h:      60rpx;  // 内容 Tab 栏高度
+$jx-size-tab-line-w: 32rpx;  // 选中 Tab 下划线宽
+$jx-size-tab-line-h: 4rpx;   // 选中 Tab 下划线高
+$jx-size-thumb-h:    170rpx; // 帖子列表缩略图高
+$jx-radius-2:       2rpx;    // 细下划线圆角
+$jx-size-stats-h:   140rpx;  // 个人中心统计格卡片高（关注/粉丝/获赞 三格）
+// 编辑按钮高(52) 复用 $jx-size-back；下划线宽(32) 复用 $jx-space-grid-row
+
+/* 编辑资料页专用尺寸 / 颜色 / 字号 Token（落实 §15.4 零硬编码，对应设计稿 编辑资料页·扁平白化-极淡投影） */
+$jx-size-label-w:       140rpx;  // 表单行标签固定宽
+$jx-size-row:           78rpx;   // 表单行高
+$jx-size-avatar-edit:   56rpx;   // 编辑行头像直径
+$jx-size-save-bar:      96rpx;   // 底部保存栏高
+$jx-fs-save:            32rpx;   // 保存按钮文字 700
+$jx-fs-required:        24rpx;   // 必填星号 700
+$jx-color-danger-required: #E5484D; // 必填红（设计稿 #E5484D，区别于通知红 $jx-color-danger）
+$jx-color-divider-edit:  #F0F1F3; // 编辑行分隔线（设计稿 #F0F1F3）
+
+/* ====================== 举报模块语义色（落实 §15.4 禁硬编码，对应 举报列表/提交/详情 设计稿） ====================== */
+/* 帖子举报（橙系） */
+$jx-color-report-post:        #ff8800; // 帖子举报左边框 / 主强调橙
+$jx-color-report-post-bg:     rgba(255, 136, 0, 0.12);   // 帖子举报 chip 底 / 引用块底 #ff88001f
+$jx-color-report-post-text:   #d97800; // 帖子举报 chip 字
+$jx-color-report-pending-bg:  #fff5e6; // 待处理状态标签底
+$jx-color-report-pending-text: #d9783f; // 待处理状态标签字
+
+/* 评论举报（蓝系） */
+$jx-color-report-comment:        #4a90e2; // 评论举报左边框 / 强调蓝
+$jx-color-report-comment-bg:     rgba(74, 144, 226, 0.12); // 评论举报 chip 底 #4a90e21f
+$jx-color-report-comment-text:   #2a6db4; // 评论举报 chip 字
+
+/* 已处理（绿系） */
+$jx-color-report-done-bg:   #e8f5e9; // 已处理状态标签底
+$jx-color-report-done-text: #07c160; // 已处理状态标签字 / 时间轴「已提交」圆点
+
+/* 举报主操作绿（提交按钮 / 进度链接 / 选中原因 chip） */
+$jx-color-report-accent:        #159b89;
+$jx-color-report-accent-bg:     rgba(21, 155, 137, 0.15); // 选中原因 chip 底 #159b8926
+$jx-color-report-accent-soft:   rgba(21, 155, 137, 0.08); // 提示条底 #159b8914
+
+/* 结构灰（未选原因 chip 底 / 时间轴连线 / 文本框描边） */
+$jx-color-report-chip-off: #f0f0f0; // 未选原因 chip 底
+$jx-color-report-line:     #e0e0e0; // 时间轴连线 / 文本框描边
+$jx-color-report-dot-idle: #cccccc; // 时间轴「处置中 / 结论」圆点灰
+
+/* 举报页补充尺寸（落实 §15.4 零硬编码，收紧首版残留裸 rpx） */
+$jx-size-report-textarea: 160rpx;   // 举报提交 textarea 高
+$jx-border-15:           1.5rpx;    // 文本框描边（设计稿 1.5rpx）
+$jx-size-timeline-w:     40rpx;     // 举报详情时间轴列宽 / 连线长
+
+/* ====================== 活动模块语义色 / 尺寸（落实 §15.4 禁硬编码，对应 活动列表 / 活动详情 设计稿） ====================== */
+/* 字号 */
+$jx-fs-act-title: 32rpx;          // 活动详情大标题 700
+/* 圆角 */
+$jx-radius-14:    14rpx;          // 分段卡 / 报名按钮
+/* 尺寸 */
+$jx-size-seg-item: 48rpx;         // 分段项高
+$jx-size-cover:    160rpx;        // 活动卡封面方图
+$jx-size-banner:   300rpx;        // 活动详情封面 banner
+$jx-size-info-label: 96rpx;       // 信息卡标签固定宽
+
+/* ====================== 发布页（帖子 / 跑腿）语义色 / 字号 / 圆角 / 尺寸（落实 §15.4 禁硬编码，对应 发布帖子 / 发布跑腿 设计稿） ====================== */
+/* 琥珀色通知（发布审核提示条 + 友善交流小贴士卡 + 提示图标） */
+$jx-color-amber-text:    #92400E; // 审核提示条字 / 小贴士标题与行
+$jx-color-amber-bg:      #FFEDD5; // 发布审核提示条底
+$jx-color-amber-bg-soft: #FFFBEB; // 小贴士卡底
+$jx-color-bulb:          #FFC700; // 小贴士灯泡 / 审核提示圆点
+
+/* 跑腿发布警示条（红系淡底） */
+$jx-color-warn-bar-bg:   #FDECEC; // 跑腿发布警示条底
+$jx-color-warn-bar-text: #8C3A3A; // 跑腿发布警示条字 / 警示图标
+
+/* 结构色 */
+$jx-color-img-cell:      #EEF0F3; // 发布帖子九宫格图位底
+$jx-color-errand-amount: #EF4444; // 跑腿实付金额红 / 必填星红
+$jx-color-disabled-bg:   #C9D2D6; // 未同意协议时提交按钮灰底
+
+/* 字号 */
+$jx-fs-cta: 30rpx; // 确认发布 / 实付金额 700
+
+/* 圆角 */
+$jx-radius-16: 32rpx; // 提交按钮圆角
+
+/* 尺寸 */
+$jx-size-pub-img:      160rpx;  // 九宫格图位
+$jx-size-body-input:  220rpx;  // 帖子正文输入高
+$jx-size-detail-input:240rpx;  // 任务详情输入高
+$jx-size-input-lg:     64rpx;   // 单行输入高（标题 / 电话 / 截止）
+$jx-size-input-sm:     56rpx;   // 悬赏佣金数字条高
+$jx-size-quick:        44rpx;   // 快捷金额 chip 高
+$jx-size-step:         36rpx;   // 流程步骤圆
+$jx-size-switch-w:     88rpx;   // 开关轨宽
+$jx-size-switch-h:     52rpx;   // 开关轨高
+$jx-size-knob:         40rpx;   // 开关圆钮
+$jx-radius-switch:    26rpx;    // 开关轨圆角
+$jx-size-submit-h:     44rpx;   // 提交按钮高
+$jx-size-pub-cta:      72rpx;   // 确认发布按钮高
+$jx-size-board-h:      76rpx;   // 板块选择条高
+
+/* ====================== 板块页（扁平白化）语义色 / 字号 / 圆角 / 尺寸（落实 §15.4 禁硬编码，对应 板块页 设计稿） ====================== */
+/* 圆角 */
+$jx-radius-24: 24rpx;            // 板块卡片圆角
+/* 尺寸 */
+$jx-size-board-icon: 64rpx;     // 常用板块圆钮 / 网格图标区直径
+$jx-size-board-card-h: 112rpx;  // 双列板块卡片统一高度
+$jx-size-icon-32:    32rpx;     // 网格卡片图标
+/* 字号 */
+$jx-fs-board-count: 20rpx;       // 帖数 500
+$jx-fs-board-label: 22rpx;       // 常用板块标签 400
+$jx-fs-overview:    24rpx;       // 总览行 400
+
+/* ====================== 跑腿员中心页（工作台）专用尺寸 Token（落实 §15.4 零硬编码，对应 跑腿员中心.html） ====================== */
+$jx-size-order-btn: 56rpx;   // 订单操作按钮（联系用户 / 确认取件 / 确认送达）高
+
+/* ====================== 跑腿员认证（校园 / 实名 / 认证中心）尺寸 Token（落实 §15.4 零硬编码，对应 跑腿员认证三页 设计稿） ====================== */
+$jx-size-cert-step:  44rpx;   // 认证步骤圆直径
+$jx-size-cert-check: 40rpx;   // 协议勾选框边长
+$jx-size-upload:     160rpx;  // 证件上传区高
+$jx-size-dot:        12rpx;   // 状态横幅圆点直径
+$jx-fs-upload-plus:  48rpx;   // 上传区「＋」占位字号
+$jx-size-cert-line:  44rpx;   // 认证步骤连接线宽（设计稿 44px）
+
+/* ====================== 今日热榜页（新版UI · 扁平白化）语义色 / 字号 / 圆角 / 尺寸（落实 §15.4 禁硬编码，对应 今日热榜·扁平白化.html） ====================== */
+/* 顶部主视觉：封面图由 static/beautifulPhoto/todayHotPageTopPhoto.webp 提供，配合白色渐变遮罩上淡至全白 */
+$jx-color-hot-title:   #18342D; // 今日热榜大标题 / 榜单标题（设计稿深青黑）
+$jx-color-hot-date:    #475569; // 日期行（8月19日 周三）
+$jx-color-hot-subtitle:#64748B; // 副标题 / 第 4+ 名名次数字
+$jx-color-hot-comment: #94A3B8; // 评论数文字
+$jx-color-white-65: rgba(255, 255, 255, 0.65); // 沉浸返回钮 / 渐变遮罩中段的半透明白（对应设计稿 #FFFFFFA6）
+$jx-color-white-0: rgba(255, 255, 255, 0);      // 渐变遮罩顶端全透明白（对应设计稿 #FFFFFF00）
+
+/* 榜单名次徽章（56×56rpx）：TOP3 金橙渐变，其余灰渐变 */
+$jx-color-badge-gold:   #FBBF24; // 名次徽章渐变起色（金）
+$jx-color-badge-amber:  #F97316; // 名次徽章渐变止色 / 火焰起色（橙）
+$jx-color-badge-red:    #EF4444; // 火焰止色（红）
+$jx-color-badge-off:    #F1F5F9; // 普通名次徽章渐变起色（浅灰）
+$jx-color-badge-off-2:  #E2E8F0; // 普通名次徽章渐变止色（灰）
+$jx-color-hot-top10-bg: #EF4444; // TOP10 徽章渐变止色（橙到红的渐变底座，阿里原图以橙红渐变呈现）
+
+/* 字号 */
+$jx-fs-hot-title: 48rpx;  // 今日热榜大标题 800
+$jx-fs-hot-badge: 22rpx;  // TOP10 徽章字 700
+$jx-fs-hot-date:  28rpx;  // 日期 600
+$jx-fs-hot-sub:   24rpx;  // 副标题 400
+$jx-fs-hot-rank:  32rpx;  // TOP3 名次数字 800
+$jx-fs-hot-rank-2:28rpx;  // 普通名次数字 800
+
+/* 圆角 */
+$jx-radius-rank:  16rpx;  // 名次徽章圆角
+$jx-radius-badge: 999rpx; // TOP10 徽章胶囊
+
+/* 尺寸 */
+$jx-size-rank:      56rpx;  // 名次徽章直径
+$jx-size-heat-dot:  16rpx;  // 火焰点直径（榜单热度行）
+$jx-size-hero:      420rpx; // 顶部主视觉高（含封面图 + 渐变遮罩）
+$jx-size-hero-text-h: 180rpx; // 标题区初始高（渐变遮罩对应 200rpx，标题区随内容自适应）
+
+/* 层级 */
+$jx-z-hero-bg:   1;       // 主视觉封面图（最底）
+$jx-z-hero-float: 3;       // 主视觉浮层（返回钮 / 标题区），高于渐变遮罩 z2
+$jx-z-hero-mask:  2;       // 主视觉渐变遮罩，高于封面图 z1
+
+/* 论坛规范页（新版UI · 扁平白化）语义 token，源自设计稿精确值 */
+$jx-fs-rule-doc:    32rpx;  // 文档名 700
+$jx-fs-rule-chapter:28rpx;  // 章标题 700
+$jx-fs-rule-item:   26rpx;  // 条标题 600
+$jx-fs-rule-version:20rpx;  // 版本胶囊字 600
+$jx-lh-rule-intro:  36rpx;  // 引言行高
+$jx-lh-rule-body:   36rpx;  // 正文行高
+$jx-radius-rule-card: 20rpx; // 文档头卡 / 章卡圆角
+
+/* ====================== 校区选择页（school-select）封面 Token（落实 §15.4 零硬编码） ====================== */
+$jx-size-sel-cover: 300rpx; // 顶部封面图高（沉浸式，延伸到状态栏；封面为 3:1 宽幅插画）
+
+/* ====================== 校区选择页（school-select）学校列表 + 校区网格 Token（参考 miniCommunity 校区切换页） ====================== */
+$jx-size-sel-school-h:  96rpx;   // 学校列表横向行高
+$jx-space-sel-grid:     20rpx;   // 校区卡片网格行/列间距
+$jx-radius-sel-card:    16rpx;   // 校区卡片圆角
+$jx-size-section-bar:   32rpx;   // 分组小节标题左侧竖条高
+$jx-size-section-bar-w: 8rpx;    // 分组小节标题左侧竖条宽
+$jx-radius-section-bar: 4rpx;    // 分组小节标题左侧竖条圆角

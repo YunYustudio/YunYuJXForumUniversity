@@ -1,0 +1,7 @@
+HOT_SCORE_CHANGE=PostHotScoreSchedule + Post.hotScore/hotScoreAt + PostServiceImpl.trending ordering
+BASELINE=git diff --check
+BASELINE_RESULT=no whitespace errors; exit 0
+MODIFIED=C:\Users\52334\.m2\wrapper\dists\apache-maven-3.9.15-bin\4rlcemksed9vjmkvgss0jpc4po\apache-maven-3.9.15\bin\mvn.cmd -pl core-service -am test
+MODIFIED_RESULT=Tests run: 22, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; exit 0
+ROLLBACK=git apply --reverse --check --ignore-space-change --ignore-whitespace yunyucompus/DIFF_FILE.patch
+ROLLBACK_RESULT=patch applies in reverse and restores tracked files/removes newly added files; exit 0
